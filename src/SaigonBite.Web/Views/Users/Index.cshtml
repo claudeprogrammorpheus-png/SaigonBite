@@ -1,0 +1,56 @@
+@model List<AppUser>
+@{ ViewData["Title"] = T["Users"]; var hubs = (List<HubWithLoad>)ViewBag.Hubs; }
+<h3 class="page-title">@T["Users"] <small class="fs-6 text-muted">supporting module of UC1 · 524K0028</small></h3>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <table class="table align-middle">
+                <thead><tr><th>Name</th><th>Login</th><th>Type</th><th>Hub</th><th>Active</th><th></th></tr></thead>
+                @foreach (var u in Model)
+                {
+                    <tr class="@(u.IsActive ? "" : "text-muted")">
+                        <td>
+                            <form asp-action="Update" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <input class="form-control form-control-sm" name="fullName" value="@u.FullName" />
+                                @if (u.AccountType == AccountType.KitchenStaff)
+                                {
+                                    <select class="form-select form-select-sm" name="hubId" style="max-width:130px">
+                                        @foreach (var h in hubs) { <option value="@h.Hub.Id" selected="@(h.Hub.Id == u.HubId)">@h.Hub.Name</option> }
+                                    </select>
+                                }
+                                <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check"></i></button>
+                            </form>
+                        </td>
+                        <td class="small">@u.UserName</td>
+                        <td><span class="badge tint text-sb">@u.AccountType</span></td>
+                        <td class="small">@hubs.FirstOrDefault(h => h.Hub.Id == u.HubId)?.Hub.Name</td>
+                        <td>@(u.IsActive ? "Yes" : "No")</td>
+                        <td>
+                            <form asp-action="SetActive" method="post"><input type="hidden" name="id" value="@u.Id" /><input type="hidden" name="active" value="@(!u.IsActive ? "true" : "false")" />
+                                <button class="btn btn-sm btn-outline-@(u.IsActive ? "danger" : "success")">@(u.IsActive ? "Deactivate" : "Activate")</button></form>
+                        </td>
+                    </tr>
+                }
+            </table>
+            <small class="text-muted">Customers register themselves (phone or passport, BR18). Deactivating an account is its soft delete: orders keep pointing to it.</small>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">New staff account</h6>
+            <form asp-action="Create" method="post">
+                <input class="form-control mb-2" name="fullName" placeholder="Full name" required />
+                <input class="form-control mb-2" name="email" type="email" placeholder="Email" required />
+                <input class="form-control mb-2" name="password" type="password" placeholder="Password (min 8)" minlength="8" required />
+                <select class="form-select mb-2" name="type">
+                    <option value="KitchenStaff">Kitchen Staff</option><option value="Shipper">Shipper</option><option value="Admin">Admin</option>
+                </select>
+                <select class="form-select mb-3" name="hubId">
+                    @foreach (var h in hubs) { <option value="@h.Hub.Id">@h.Hub.Name (Kitchen Staff only)</option> }
+                </select>
+                <button class="btn btn-sb w-100">Create</button>
+            </form>
+        </div></div>
+    </div>
+</div>
