@@ -1,0 +1,54 @@
+@model List<Order>
+@{
+    ViewData["Title"] = T["Deliveries"];
+    var mine = (List<Order>)ViewBag.Mine;
+    var active = mine.Where(o => o.Status == OrderStatus.OutForDelivery).ToList();
+}
+<h3 class="page-title">@T["Deliveries"]</h3>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Ready orders (first come, first served · A-01)</h6>
+            @foreach (var o in Model)
+            {
+                <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2">
+                    <div><b>#@o.Id</b> · @o.Hub?.Name · @Vnd(o.Total) · @MethodName(o.PaymentMethod)<br /><small class="text-muted">@o.DistanceKm.ToString("0.0") km · @o.DeliveryAddress</small></div>
+                    <form asp-action="Move" method="post"><input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="OutForDelivery" />
+                        <button class="btn btn-sb btn-sm">Accept</button></form>
+                </div>
+            }
+            @if (Model.Count == 0) { <p class="text-muted mb-0">No orders are ready.</p> }
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        @foreach (var o in active)
+        {
+            <div class="card mb-3 border border-2 border-danger"><div class="card-body">
+                <h6 class="fw-bold text-sb">Out for delivery · #@o.Id</h6>
+                <p class="mb-2">@o.DeliveryAddress · <b>@(o.PaymentMethod == "COD" ? "Collect cash: " + Vnd(o.Total) : "Paid online (" + MethodName(o.PaymentMethod) + ")")</b></p>
+                <form asp-action="Move" method="post" class="mb-2">
+                    <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="Delivered" />
+                    @if (o.PaymentMethod == "COD")
+                    {
+                        <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="cashConfirmed" value="true" id="cash@(o.Id)" />
+                            <label class="form-check-label" for="cash@(o.Id)">Cash collected (required before Delivered, BR14)</label></div>
+                    }
+                    <button class="btn btn-success w-100">Mark delivered</button>
+                </form>
+                <form asp-action="Move" method="post">
+                    <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="Failed" /><input type="hidden" name="reason" value="Customer unreachable" />
+                    <button class="btn btn-outline-danger w-100">Report failed (customer unreachable)</button>
+                </form>
+            </div></div>
+        }
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">My delivery history</h6>
+            <table class="table table-sm mb-0">
+                @foreach (var o in mine.Where(o => o.Status != OrderStatus.OutForDelivery).Take(10))
+                {
+                    <tr><td>#@o.Id</td><td>@o.Hub?.Name</td><td>@Vnd(o.Total)</td><td><span class="badge @StatusClass(o.Status)">@UiText.StatusText(o.Status)</span></td></tr>
+                }
+            </table>
+        </div></div>
+    </div>
+</div>

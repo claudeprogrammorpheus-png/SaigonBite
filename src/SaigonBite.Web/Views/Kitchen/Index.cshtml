@@ -1,0 +1,57 @@
+@model List<Order>
+@{
+    ViewData["Title"] = T["KitchenBoard"];
+    var hub = (Hub?)ViewBag.Hub;
+    decimal load = (decimal)ViewBag.Load;
+    var cols = new[] { OrderStatus.Placed, OrderStatus.Confirmed, OrderStatus.Preparing, OrderStatus.Ready };
+}
+<h3 class="page-title">@T["KitchenBoard"] · @hub?.Name
+    <span class="badge @(load < 30 ? "badge-quiet" : load < 90 ? "badge-busy" : "badge-full") fs-6 align-middle">@T["Load"] @load.ToString("0.#")% (@Model.Count(o => o.Status is OrderStatus.Confirmed or OrderStatus.Preparing) / @hub?.KitchenCapacity)</span>
+</h3>
+<div class="row g-3">
+    @foreach (var c in cols)
+    {
+        <div class="col-md-6 col-xl-3">
+            <div class="board-col">
+                <h6 class="fw-bold text-sb">@UiText.StatusText(c) <span class="badge bg-light text-dark">@Model.Count(o => o.Status == c)</span></h6>
+                @foreach (var o in Model.Where(o => o.Status == c))
+                {
+                    <div class="card mb-2"><div class="card-body p-2">
+                        <div class="d-flex justify-content-between"><b>#@o.Id</b><small>@Vnd(o.Total)</small></div>
+                        <small class="text-muted d-block">@string.Join(", ", o.Lines.Select(l => $"{l.Quantity}× {l.ItemName}"))</small>
+                        <small class="text-muted">Placed @o.PlacedAt.ToString("HH:mm") · @MethodName(o.PaymentMethod)</small>
+                        <div class="mt-2">
+                            @if (c == OrderStatus.Placed)
+                            {
+                                <form asp-action="Move" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="Confirmed" />
+                                    <button class="btn btn-sm btn-success">Confirm</button>
+                                </form>
+                                <form asp-action="Move" method="post" class="mt-1 d-flex gap-1">
+                                    <input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="Cancelled" />
+                                    <input class="form-control form-control-sm" name="reason" placeholder="Reason to reject (BR16)" />
+                                    <button class="btn btn-sm btn-outline-danger">Reject</button>
+                                </form>
+                            }
+                            else if (c == OrderStatus.Confirmed)
+                            {
+                                <form asp-action="Move" method="post"><input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="Preparing" />
+                                    <button class="btn btn-sm btn-sb">Start preparing</button></form>
+                            }
+                            else if (c == OrderStatus.Preparing)
+                            {
+                                <form asp-action="Move" method="post"><input type="hidden" name="id" value="@o.Id" /><input type="hidden" name="to" value="Ready" />
+                                    <button class="btn btn-sm btn-sb">Mark ready</button></form>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-light">Waiting for a shipper</span>
+                            }
+                        </div>
+                    </div></div>
+                }
+            </div>
+        </div>
+    }
+</div>
+<small class="text-muted d-block mt-2">Only staff of this hub can move these orders. Invalid moves are rejected by OrderStateMachine in the business layer (BR15).</small>
