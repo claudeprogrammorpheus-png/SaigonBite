@@ -1,0 +1,63 @@
+@model List<MenuItem>
+@{
+    ViewData["Title"] = T["MenuBrands"];
+    var brands = (List<Brand>)ViewBag.Brands;
+    int? brandId = ViewBag.BrandId;
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">@T["MenuBrands"] <small class="fs-6 text-muted">UC1 · owner 524K0028</small></h3>
+    <div>
+        <a class="btn btn-outline-secondary me-2" asp-action="EditBrand"><i class="bi bi-plus-lg"></i> @T["New"] brand</a>
+        <a class="btn btn-sb" asp-action="EditItem"><i class="bi bi-plus-lg"></i> @T["New"] menu item</a>
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-3">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Brands</h6>
+            <div class="list-group">
+                <a class="list-group-item list-group-item-action @(brandId == null ? "active" : "")" asp-action="Index">All brands</a>
+                @foreach (var b in brands)
+                {
+                    <div class="list-group-item d-flex justify-content-between align-items-center @(brandId == b.Id ? "active" : "")">
+                        <a class="text-reset text-decoration-none" asp-action="Index" asp-route-brandId="@b.Id">@b.Name <small class="opacity-75">· @b.Category</small></a>
+                        <span class="text-nowrap">
+                            <a class="btn btn-sm btn-link p-0 me-1 text-reset" asp-action="EditBrand" asp-route-id="@b.Id" title="@T["Edit"]"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="DeleteBrand" asp-route-id="@b.Id" method="post" class="d-inline"><button class="btn btn-sm btn-link p-0 text-reset" title="@T["Delete"]"><i class="bi bi-archive"></i></button></form>
+                        </span>
+                    </div>
+                }
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-9">
+        <div class="card"><div class="card-body">
+            <form method="get" class="input-group mb-3">
+                @if (brandId != null) { <input type="hidden" name="brandId" value="@brandId" /> }
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" name="search" value="@ViewBag.Search" placeholder="Search menu items" />
+                <button class="btn btn-outline-secondary">Search</button>
+            </form>
+            <table class="table align-middle">
+                <thead><tr><th>Item</th><th>Brand</th><th>Category</th><th class="text-end">Price</th><th>Availability (BR12)</th><th></th></tr></thead>
+                @foreach (var i in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@i.Name</td><td>@i.Brand?.Name</td><td>@i.Category</td><td class="text-end">@Vnd(i.Price)</td>
+                        <td>
+                            <form asp-action="Availability" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@i.Id" /><input type="hidden" name="available" value="@(!i.IsAvailable ? "true" : "false")" />
+                                <button class="btn btn-sm @(i.IsAvailable ? "btn-success" : "btn-outline-secondary")"><i class="bi bi-toggle-@(i.IsAvailable ? "on" : "off")"></i> @(i.IsAvailable ? "Available" : "Unavailable")</button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="EditItem" asp-route-id="@i.Id"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="DeleteItem" asp-route-id="@i.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-archive"></i></button></form>
+                        </td>
+                    </tr>
+                }
+            </table>
+            <small class="text-muted">Unavailable items cannot be ordered (BR12). Delete is a soft delete, so past orders and Report R1 stay correct.</small>
+        </div></div>
+    </div>
+</div>

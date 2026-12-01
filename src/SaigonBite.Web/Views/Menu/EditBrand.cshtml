@@ -1,0 +1,17 @@
+@model Brand
+@{ ViewData["Title"] = Model.Id == 0 ? "New brand" : "Edit brand"; }
+<div class="row justify-content-center"><div class="col-lg-5">
+<div class="card p-4">
+    <h4 class="page-title">@ViewData["Title"]</h4>
+    <form asp-action="EditBrand" method="post">
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <label class="form-label">Brand name</label>
+        <input class="form-control mb-3" name="Name" value="@Model.Name" required />
+        <label class="form-label">Brand category (used by Report R1)</label>
+        <input class="form-control mb-3" name="Category" value="@Model.Category" list="cats" required />
+        <datalist id="cats"><option value="Noodles" /><option value="Rice" /><option value="Bread" /><option value="Salad" /><option value="Drinks" /></datalist>
+        <button class="btn btn-sb">@T["Save"]</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T["Back"]</a>
+    </form>
+</div>
+</div></div>

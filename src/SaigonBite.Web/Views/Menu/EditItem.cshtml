@@ -1,0 +1,28 @@
+@model MenuItem
+@{ ViewData["Title"] = Model.Id == 0 ? "New menu item" : "Edit menu item"; var brands = (List<Brand>)ViewBag.Brands; }
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card p-4">
+    <h4 class="page-title">@ViewData["Title"]</h4>
+    <form asp-action="EditItem" method="post">
+        <input type="hidden" name="Id" value="@Model.Id" />
+        <label class="form-label">Brand</label>
+        <select class="form-select mb-3" name="BrandId" required>
+            @foreach (var b in brands) { <option value="@b.Id" selected="@(b.Id == Model.BrandId)">@b.Name</option> }
+        </select>
+        <label class="form-label">Name</label>
+        <input class="form-control mb-3" name="Name" value="@Model.Name" required />
+        <label class="form-label">Category</label>
+        <input class="form-control mb-3" name="Category" value="@Model.Category" list="cats" required />
+        <datalist id="cats"><option value="Noodles" /><option value="Rice" /><option value="Bread" /><option value="Salad" /><option value="Drinks" /></datalist>
+        <label class="form-label">Price (VND, whole number &gt; 0)</label>
+        <input class="form-control mb-3" name="Price" type="number" min="1" step="1" value="@(Model.Price > 0 ? Model.Price.ToString("0") : "")" required />
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="IsAvailable" value="true" id="avail" checked="@Model.IsAvailable" />
+            <input type="hidden" name="IsAvailable" value="false" />
+            <label class="form-check-label" for="avail">Available</label>
+        </div>
+        <button class="btn btn-sb">@T["Save"]</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@T["Back"]</a>
+    </form>
+</div>
+</div></div>
