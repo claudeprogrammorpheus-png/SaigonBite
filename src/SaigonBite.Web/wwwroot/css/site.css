@@ -1,0 +1,34 @@
+:root { --sb-dark: #4A1C14; --sb-red: #D9462B; --sb-mango: #F2A541; --sb-green: #2E7D6B; --sb-tint: #FBEDE7; }
+html { font-size: 15px; }
+body { background: #FAF7F5; font-family: "Segoe UI", Arial, sans-serif; }
+.sb-navbar { background: var(--sb-dark); }
+.sb-navbar .nav-link, .sb-navbar .navbar-brand { color: #fff; }
+.sb-navbar .nav-link.active, .sb-navbar .nav-link:hover { color: var(--sb-mango); }
+.sb-navbar .navbar-toggler { border-color: rgba(255,255,255,.4); }
+.sb-navbar .navbar-toggler-icon { filter: invert(1); }
+.sb-chip { background: rgba(255,255,255,.15); border-radius: 20px; padding: 3px 12px; color: #fff; font-size: .85rem; }
+.btn-sb { background: var(--sb-red); color: #fff; border: 0; }
+.btn-sb:hover, .btn-sb:focus { background: #b9381f; color: #fff; }
+.card { border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.tint { background: var(--sb-tint); }
+.page-title { color: var(--sb-dark); font-weight: 700; }
+.text-sb { color: var(--sb-dark); }
+.text-red { color: var(--sb-red); }
+.badge-quiet { background: var(--sb-green); }
+.badge-busy { background: var(--sb-mango); color: #3a2a00; }
+.badge-full { background: var(--sb-red); }
+.pay-option { border: 2px solid #e6d6cf; border-radius: 12px; padding: 12px; text-align: center; background: #fff; cursor: pointer; display: block; height: 100%; }
+.pay-option input { display: none; }
+.pay-option.disabled { opacity: .45; cursor: not-allowed; }
+.btn-check:checked + .pay-option, .pay-option:has(input:checked) { border-color: var(--sb-red); background: var(--sb-tint); }
+.step { text-align: center; flex: 1; position: relative; }
+.step .dot { width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; background: #ddd; color: #fff; font-weight: 700; position: relative; z-index: 1; }
+.step.done .dot { background: var(--sb-green); }
+.step.now .dot { background: var(--sb-red); box-shadow: 0 0 0 5px rgba(217,70,43,.2); }
+.step:not(:last-child)::after { content: ""; position: absolute; top: 17px; left: 60%; width: 80%; height: 3px; background: #ddd; }
+.step.done:not(:last-child)::after { background: var(--sb-green); }
+.board-col { background: #f1ebe8; border-radius: 12px; padding: 10px; min-height: 300px; }
+.bar { height: 22px; border-radius: 6px; background: var(--sb-red); }
+.hero { background: var(--sb-dark); color: #fff; border-radius: 18px; }
+.hero h1 { font-weight: 800; }
+.table td, .table th { vertical-align: middle; }
