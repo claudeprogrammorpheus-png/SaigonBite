@@ -1,0 +1,21 @@
+﻿@{ ViewData["Title"] = "Welcome"; }
+<div class="hero p-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="display-5">SaigonBite</h1>
+            <p class="lead text-warning">@T["Welcome"]</p>
+            <p>Order from Pho Express, Banh Mi Corner, Green Bowl and Com Tam Saigon. Quiet kitchens give 10% off; busy kitchens are protected.</p>
+            <a class="btn btn-light btn-lg me-2" asp-controller="Account" asp-action="Login">@T["Login"]</a>
+            <a class="btn btn-outline-light btn-lg me-2" asp-controller="Account" asp-action="RegisterLocal">@T["RegisterLocal"]</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="RegisterTourist">@T["RegisterTourist"]</a>
+        </div>
+        <div class="col-lg-5">
+            <div class="row g-3 text-dark">
+                <div class="col-6"><div class="card p-3"><div class="fs-2 fw-bold text-red">10%</div>off below 30% hub load</div></div>
+                <div class="col-6"><div class="card p-3"><div class="fs-2 fw-bold text-red">90%</div>load: hub pauses new orders</div></div>
+                <div class="col-6"><div class="card p-3"><div class="fs-2 fw-bold text-red">5</div>payment methods</div></div>
+                <div class="col-6"><div class="card p-3"><div class="fs-2 fw-bold text-red">EN/VI</div>bilingual interface</div></div>
+            </div>
+        </div>
+    </div>
+</div>
