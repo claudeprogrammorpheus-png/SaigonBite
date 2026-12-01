@@ -1,0 +1,28 @@
+@model List<Voucher>
+@{ ViewData["Title"] = T["Vouchers"]; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">@T["Vouchers"] <small class="fs-6 text-muted">supporting module of UC2 · 524V0018</small></h3>
+    <a class="btn btn-sb" asp-action="Edit"><i class="bi bi-plus-lg"></i> @T["New"] voucher</a>
+</div>
+<div class="card"><div class="card-body">
+    <table class="table align-middle">
+        <thead><tr><th>Code</th><th>Type</th><th class="text-end">Value</th><th class="text-end">Max discount</th><th class="text-end">Min subtotal</th><th>Valid</th><th>Active</th><th></th></tr></thead>
+        @foreach (var v in Model)
+        {
+            <tr class="@(v.IsActive ? "" : "text-muted")">
+                <td class="fw-semibold">@v.Code</td><td>@v.Type.ToString().ToUpperInvariant()</td>
+                <td class="text-end">@(v.Type == VoucherType.Percent ? v.Value.ToString("0.##") + "%" : Vnd(v.Value))</td>
+                <td class="text-end">@(v.MaxDiscount.HasValue ? Vnd(v.MaxDiscount.Value) : "–")</td>
+                <td class="text-end">@Vnd(v.MinSubtotal)</td>
+                <td>@v.ValidFrom.ToString("dd/MM/yyyy") – @v.ValidTo.ToString("dd/MM/yyyy")</td>
+                <td>@(v.IsActive ? "Yes" : "No")</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@v.Id"><i class="bi bi-pencil"></i></a>
+                    <form asp-action="SetActive" method="post" class="d-inline"><input type="hidden" name="id" value="@v.Id" /><input type="hidden" name="active" value="@(!v.IsActive ? "true" : "false")" />
+                        <button class="btn btn-sm btn-outline-@(v.IsActive ? "danger" : "success")">@(v.IsActive ? "Deactivate" : "Activate")</button></form>
+                </td>
+            </tr>
+        }
+    </table>
+    <small class="text-muted">One voucher per order. PERCENT: p% of (S − Q), capped. FIXED: never more than (S − Q). Minimum subtotal is checked against S (BR9).</small>
+</div></div>
