@@ -1,0 +1,81 @@
+@model MenuPageModel
+@{
+    ViewData["Title"] = Model.Hub.Hub.Name;
+    bool cartHere = Model.Cart.HubId == Model.Hub.Hub.Id;
+    decimal subtotal = cartHere ? Model.Cart.Lines.Where(kv => Model.CartItems.ContainsKey(kv.Key)).Sum(kv => Model.CartItems[kv.Key].Price * kv.Value) : 0;
+    var brands = Model.Items.GroupBy(i => i.Brand!.Name);
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">@Model.Hub.Hub.Name</h3>
+    <div>
+        @if (Model.Hub.IsQuiet) { <span class="badge badge-quiet fs-6">@T["Quiet"] · @Model.Hub.LoadPercent.ToString("0.#")%</span> }
+        else { <span class="badge badge-busy fs-6">@T["Load"] @Model.Hub.LoadPercent.ToString("0.#")%</span> }
+        <a class="btn btn-sm btn-outline-secondary ms-2" asp-action="Hubs">@T["Back"]</a>
+    </div>
+</div>
+@if (Model.Cart.HubId != null && !cartHere && Model.Cart.Lines.Count > 0)
+{
+    <div class="alert alert-warning">Your cart has items from another hub. Adding an item here starts a new cart (one hub per order).</div>
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        @foreach (var g in brands)
+        {
+            <h5 class="text-sb fw-bold mt-2">@g.Key</h5>
+            <div class="row g-3 mb-2">
+                @foreach (var i in g)
+                {
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="card h-100"><div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between"><span class="badge tint text-sb">@i.Category</span></div>
+                            <h6 class="fw-bold mt-2">@i.Name</h6>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="fw-bold text-red">@Vnd(i.Price)</span>
+                                @if (i.IsAvailable)
+                                {
+                                    <form asp-action="AddToCart" method="post">
+                                        <input type="hidden" name="hubId" value="@Model.Hub.Hub.Id" />
+                                        <input type="hidden" name="menuItemId" value="@i.Id" />
+                                        <button class="btn btn-sb btn-sm"><i class="bi bi-plus-lg"></i> @T["Add"]</button>
+                                    </form>
+                                }
+                                else { <span class="badge text-bg-secondary">@T["Unavailable"] (BR12)</span> }
+                            </div>
+                        </div></div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card sticky-top" style="top:1rem"><div class="card-body">
+            <h5 class="fw-bold text-sb"><i class="bi bi-bag"></i> @T["YourCart"]</h5>
+            @if (!cartHere || Model.Cart.Lines.Count == 0)
+            {
+                <p class="text-muted">Your cart is empty.</p>
+            }
+            else
+            {
+                <table class="table table-sm">
+                    @foreach (var kv in Model.Cart.Lines.Where(kv => Model.CartItems.ContainsKey(kv.Key)))
+                    {
+                        var item = Model.CartItems[kv.Key];
+                        <tr>
+                            <td>@item.Name</td>
+                            <td style="width:90px">
+                                <form asp-action="UpdateCart" method="post" class="d-flex">
+                                    <input type="hidden" name="menuItemId" value="@item.Id" />
+                                    <input class="form-control form-control-sm" type="number" name="quantity" value="@kv.Value" min="0" max="20" onchange="this.form.submit()" />
+                                </form>
+                            </td>
+                            <td class="text-end">@Vnd(item.Price * kv.Value)</td>
+                        </tr>
+                    }
+                </table>
+                <div class="d-flex justify-content-between fw-bold"><span>@T["Subtotal"]</span><span>@Vnd(subtotal)</span></div>
+                <small class="text-muted d-block mb-3">Minimum 50,000 ₫ (BR1) · 1–20 per line, at most 30 lines (BR12)</small>
+                <a class="btn btn-sb w-100" asp-action="Checkout">@T["Checkout"] <i class="bi bi-arrow-right"></i></a>
+            }
+        </div></div>
+    </div>
+</div>

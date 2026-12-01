@@ -1,0 +1,25 @@
+@model Order
+@{
+    ViewData["Title"] = T["EditItems"];
+    var menu = (List<MenuItem>)ViewBag.Menu;
+    var current = Model.Lines.ToDictionary(l => l.MenuItemId, l => l.Quantity);
+}
+<h3 class="page-title">@T["EditItems"] · Order #@Model.Id</h3>
+<p class="text-muted">Allowed only while the order is Placed. The new price uses the snapshot from @Model.PlacedAt.ToString("dd/MM HH:mm") (hub load @Model.SnapshotLoadPercent.ToString("0.#")%, rain @(Model.SnapshotHeavyRain ? "on" : "off")), not the current conditions (BR17).</p>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <div class="card"><div class="card-body">
+        <table class="table align-middle">
+            <thead><tr><th>Item</th><th>Brand</th><th class="text-end">Price</th><th style="width:120px">Quantity</th></tr></thead>
+            @foreach (var i in menu.Where(i => i.IsAvailable || current.ContainsKey(i.Id)))
+            {
+                <tr>
+                    <td>@i.Name @if (!i.IsAvailable) { <span class="badge text-bg-secondary">@T["Unavailable"]</span> }</td>
+                    <td>@i.Brand?.Name</td><td class="text-end">@Vnd(i.Price)</td>
+                    <td><input class="form-control form-control-sm" type="number" min="0" max="20" name="quantities[@i.Id]" value="@(current.GetValueOrDefault(i.Id))" /></td>
+                </tr>
+            }
+        </table>
+        <button class="btn btn-sb">@T["Save"]</button>
+        <a class="btn btn-outline-secondary" asp-action="Track" asp-route-id="@Model.Id">@T["Back"]</a>
+    </div></div>
+</form>

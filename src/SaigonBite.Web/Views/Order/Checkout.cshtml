@@ -1,0 +1,98 @@
+@model CheckoutModel
+@{
+    ViewData["Title"] = "Checkout";
+    var q = Model.Quote;
+    string[] icons = { "MoMo:bi-wallet2", "VNPay:bi-qr-code", "COD:bi-cash-coin", "ApplePay:bi-apple", "PayPal:bi-paypal" };
+    string Icon(string m) => icons.FirstOrDefault(x => x.StartsWith(m + ":"))?.Split(':')[1] ?? "bi-credit-card";
+
+}
+<h3 class="page-title">Checkout</h3>
+<div class="row g-4">
+    <div class="col-lg-6">
+        <form method="get" asp-action="Checkout" id="quoteForm">
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="fw-bold text-sb"><i class="bi bi-geo-alt"></i> @T["DeliveryAddress"]</h6>
+            <select class="form-select mb-2" name="locationKey" onchange="this.form.submit()">
+                @foreach (var l in DeliveryLocations.All)
+                {
+                    <option value="@l.Key" selected="@(l.Key == Model.LocationKey)">@l.Address</option>
+                }
+                <option value="custom" selected="@(Model.LocationKey == "custom")">Other address (enter coordinates)</option>
+            </select>
+            @if (Model.LocationKey == "custom")
+            {
+                <div class="row g-2">
+                    <div class="col-12"><input class="form-control" name="customAddress" value="@Model.CustomAddress" placeholder="Street, district" /></div>
+                    <div class="col-6"><input class="form-control" name="customLat" value="@Model.CustomLat" placeholder="Latitude" /></div>
+                    <div class="col-6"><input class="form-control" name="customLng" value="@Model.CustomLng" placeholder="Longitude" /></div>
+                    <div class="col-12"><button class="btn btn-sm btn-outline-secondary">Update distance</button></div>
+                </div>
+            }
+            @if (q != null)
+            {
+                <small class="text-success"><i class="bi bi-check-circle"></i> @q.DistanceKm.ToString("0.00") km from @q.Hub.Name (max 8.0 km, BR2)</small>
+            }
+        </div></div>
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="fw-bold text-sb"><i class="bi bi-ticket-perforated"></i> @T["Voucher"]</h6>
+            <div class="input-group">
+                <input class="form-control" name="voucherCode" value="@Model.VoucherCode" placeholder="e.g. WELCOME10" />
+                <button class="btn btn-outline-secondary">@T["Apply"]</button>
+            </div>
+            @if (q?.Price.VoucherMessage is string vm) { <small class="text-danger d-block mt-1">@vm Voucher ignored (BR9).</small> }
+            else if (q?.Price.VoucherDiscount > 0) { <small class="text-success d-block mt-1">Voucher applied.</small> }
+        </div></div>
+        </form>
+    </div>
+    <div class="col-lg-6">
+        @if (Model.ErrorMessage != null)
+        {
+            <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> @Model.ErrorMessage</div>
+            <a class="btn btn-outline-secondary" asp-action="Menu" asp-route-id="@Model.Cart.HubId">Back to menu</a>
+        }
+        @if (q != null)
+        {
+            <div class="card"><div class="card-body">
+                <h6 class="fw-bold text-sb"><i class="bi bi-receipt"></i> @T["PriceBreakdown"]</h6>
+                <table class="table">
+                    @foreach (var l in q.Lines) { <tr class="small text-muted"><td>@l.Quantity × @l.Item.Name</td><td class="text-end">@Vnd(l.Item.Price * l.Quantity)</td></tr> }
+                    <tr><td>Subtotal S</td><td class="text-end">@Vnd(q.Price.Subtotal)</td></tr>
+                    <tr><td>Quiet Kitchen discount Q (hub load @q.LoadPercent.ToString("0.#")%, BR7)</td><td class="text-end">@Signed(q.Price.QuietDiscount, true)</td></tr>
+                    <tr><td>Voucher V (BR9)</td><td class="text-end">@Signed(q.Price.VoucherDiscount, true)</td></tr>
+                    <tr class="table-light"><td>Food total F = S − Q − V</td><td class="text-end">@Vnd(q.Price.FoodTotal)</td></tr>
+                    <tr><td>Delivery fee D (@q.DistanceKm.ToString("0.00") km, BR3)@(q.Price.FreeDelivery ? " · free delivery from 300,000 (BR6)" : "")</td><td class="text-end">@Signed(q.Price.DeliveryFee, false)</td></tr>
+                    <tr><td>Rush-hour surcharge R (@q.At.ToString("HH:mm"), BR4)</td><td class="text-end">@Signed(q.Price.RushFee, false)</td></tr>
+                    <tr><td>Heavy-rain surcharge R2 (flag @(q.HeavyRain ? "on" : "off"), BR5)</td><td class="text-end">@Signed(q.Price.RainFee, false)</td></tr>
+                    <tr class="table-light"><td>Raw total</td><td class="text-end">@Vnd(q.Price.RawTotal)</td></tr>
+                    <tr><td class="fw-bold fs-5 text-red">@T["Total"] (BR11)</td><td class="text-end fw-bold fs-5 text-red">@Vnd(q.Price.Total)</td></tr>
+                </table>
+                <form asp-action="Place" method="post">
+                    <input type="hidden" name="locationKey" value="@Model.LocationKey" />
+                    <input type="hidden" name="voucherCode" value="@Model.VoucherCode" />
+                    <input type="hidden" name="customAddress" value="@Model.CustomAddress" />
+                    <input type="hidden" name="customLat" value="@Model.CustomLat" />
+                    <input type="hidden" name="customLng" value="@Model.CustomLng" />
+                    <h6 class="fw-bold text-sb"><i class="bi bi-credit-card"></i> @T["PaymentMethod"]</h6>
+                    <div class="row row-cols-3 row-cols-md-5 g-2 mb-2">
+                        @{ bool first = true; }
+                        @foreach (var opt in q.PaymentOptions)
+                        {
+                            bool enabled = opt.Enabled;
+                            <div class="col">
+                                <label class="pay-option @(enabled ? "" : "disabled")">
+                                    <input type="radio" name="paymentMethod" value="@opt.Method" disabled="@(!enabled)" checked="@(enabled && first)" />
+                                    <i class="bi @Icon(opt.Method) fs-3 text-sb"></i>
+                                    <div class="fw-bold small">@opt.DisplayName</div>
+                                    <small class="text-muted">@(opt.Note ?? "Available")</small>
+                                </label>
+                            </div>
+                            if (enabled) { first = false; }
+                        }
+                    </div>
+                    <small class="text-muted d-block mb-3">Only the methods of your customer group are enabled (BR13). Price snapshot (time, hub load, rain flag) is stored when you place the order (BR17).</small>
+                    <button class="btn btn-sb btn-lg w-100">@T["PlaceOrder"] · @Vnd(q.Price.Total)</button>
+                </form>
+            </div></div>
+        }
+    </div>
+</div>

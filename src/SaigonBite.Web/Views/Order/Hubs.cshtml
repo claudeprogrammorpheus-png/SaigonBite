@@ -1,0 +1,34 @@
+@model List<HubWithLoad>
+@{ ViewData["Title"] = T["ChooseHub"]; }
+<h3 class="page-title">@T["ChooseHub"]</h3>
+<p class="text-muted">Hub load = orders in Confirmed or Preparing ÷ kitchen capacity. Below 30% you get 10% off (BR7); at 90% or more the hub pauses new orders (BR8).</p>
+<div class="row g-3">
+    @foreach (var h in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 @(h.IsQuiet ? "border border-2 border-success" : "") @(h.AcceptsOrders ? "" : "opacity-50")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="fw-bold mb-1">@h.Hub.Name</h5>
+                        @if (!h.AcceptsOrders) { <span class="badge badge-full">@T["Full"]</span> }
+                        else if (h.IsQuiet) { <span class="badge badge-quiet">@T["Quiet"]</span> }
+                        else { <span class="badge badge-busy">@T["Busy"]</span> }
+                    </div>
+                    <div class="small text-muted mb-2">@h.Hub.Address</div>
+                    <div class="progress mb-2" style="height:18px">
+                        <div class="progress-bar @LoadClass(h.LoadPercent)" style="width:@Math.Min(100, h.LoadPercent)%">@T["Load"] @h.LoadPercent.ToString("0.#")%</div>
+                    </div>
+                    <div class="small mb-3">@string.Join(" · ", h.Hub.HubBrands.Where(b => b.Brand != null).Select(b => b.Brand!.Name))</div>
+                    @if (h.AcceptsOrders)
+                    {
+                        <a class="btn btn-sb w-100" asp-action="Menu" asp-route-id="@h.Hub.Id">View menu <i class="bi bi-arrow-right"></i></a>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary w-100" disabled>Please choose another hub</button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

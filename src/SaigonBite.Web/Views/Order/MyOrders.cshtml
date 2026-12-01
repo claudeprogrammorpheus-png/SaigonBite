@@ -1,0 +1,18 @@
+@model List<Order>
+@{ ViewData["Title"] = T["MyOrders"]; }
+<h3 class="page-title">@T["MyOrders"]</h3>
+<div class="card"><div class="card-body">
+    <table class="table align-middle">
+        <thead><tr><th>#</th><th>Placed</th><th>Hub</th><th class="text-end">Total</th><th>Payment</th><th>@T["Status"]</th><th></th></tr></thead>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td><td>@o.PlacedAt.ToString("dd/MM/yyyy HH:mm")</td><td>@o.Hub?.Name</td>
+                <td class="text-end">@Vnd(o.Total)</td><td>@MethodName(o.PaymentMethod)</td>
+                <td><span class="badge @StatusClass(o.Status)">@UiText.StatusText(o.Status)</span></td>
+                <td><a class="btn btn-sm btn-outline-secondary" asp-action="Track" asp-route-id="@o.Id">Track</a></td>
+            </tr>
+        }
+    </table>
+    @if (Model.Count == 0) { <p class="text-muted mb-0">No orders yet.</p> }
+</div></div>

@@ -1,0 +1,64 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+    var flow = new[] { OrderStatus.Placed, OrderStatus.Confirmed, OrderStatus.Preparing, OrderStatus.Ready, OrderStatus.OutForDelivery, OrderStatus.Delivered };
+    int idx = Array.IndexOf(flow, Model.Status);
+    bool ended = Model.Status is OrderStatus.Cancelled or OrderStatus.Failed;
+    int reached = ended ? Model.History.Where(h => flow.Contains(h.ToStatus)).Select(h => Array.IndexOf(flow, h.ToStatus)).DefaultIfEmpty(0).Max() : idx;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">Order #@Model.Id · @Model.Hub?.Name</h3>
+    <span class="badge @StatusClass(Model.Status) fs-6">@UiText.StatusText(Model.Status)</span>
+</div>
+<div class="card mb-3"><div class="card-body">
+    <div class="d-flex">
+        @for (int i = 0; i < flow.Length; i++)
+        {
+            string cls = i < reached || (i == reached && Model.Status == OrderStatus.Delivered) ? "done" : (i == reached && !ended ? "now" : "");
+            <div class="step @cls"><div class="dot">@(i + 1)</div><small class="fw-semibold">@UiText.StatusText(flow[i])</small></div>
+        }
+    </div>
+    @if (ended)
+    {
+        <div class="alert alert-danger mt-3 mb-0">This order is <b>@Model.Status</b>@(Model.Reason != null ? ": " + Model.Reason : "").</div>
+    }
+</div></div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">@T["History"] (NFR6)</h6>
+            <table class="table table-sm">
+                <thead><tr><th>Time</th><th>From → To</th><th>By</th><th>Reason</th></tr></thead>
+                @foreach (var h in Model.History.OrderBy(h => h.ChangedAt))
+                {
+                    <tr><td>@h.ChangedAt.ToString("dd/MM HH:mm")</td><td>@(h.FromStatus == null ? "–" : UiText.StatusText(h.FromStatus.Value)) → @UiText.StatusText(h.ToStatus)</td><td>@h.ActorRole</td><td>@h.Reason</td></tr>
+                }
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Order summary</h6>
+            <table class="table table-sm mb-2">
+                @foreach (var l in Model.Lines) { <tr><td>@l.Quantity × @l.ItemName</td><td class="text-end">@Vnd(l.UnitPrice * l.Quantity)</td></tr> }
+                <tr><td>Quiet Kitchen Q</td><td class="text-end">@Signed(Model.QuietDiscount, true)</td></tr>
+                <tr><td>Voucher V</td><td class="text-end">@Signed(Model.VoucherDiscount, true)</td></tr>
+                <tr><td>Delivery D + rush R + rain R2</td><td class="text-end">@Vnd(Model.DeliveryFee + Model.RushFee + Model.RainFee)</td></tr>
+                <tr class="fw-bold"><td>Total</td><td class="text-end text-red">@Vnd(Model.Total)</td></tr>
+            </table>
+            <p class="small mb-1"><i class="bi bi-geo-alt"></i> @Model.DeliveryAddress (@Model.DistanceKm.ToString("0.00") km)</p>
+            <p class="small mb-3"><i class="bi bi-credit-card"></i> @MethodName(Model.PaymentMethod) · @Model.Payment?.Status</p>
+            @if (Model.Status == OrderStatus.Placed)
+            {
+                <a class="btn btn-outline-secondary w-100 mb-2" asp-action="Edit" asp-route-id="@Model.Id">@T["EditItems"]</a>
+            }
+            @if (Model.Status is OrderStatus.Placed or OrderStatus.Confirmed)
+            {
+                <form asp-action="Cancel" asp-route-id="@Model.Id" method="post">
+                    <button class="btn btn-outline-danger w-100">@T["Cancel"]</button>
+                </form>
+            }
+            <small class="text-muted d-block mt-2">Cancel only while Placed or Confirmed (BR16); edit items only while Placed (BR17).</small>
+        </div></div>
+    </div>
+</div>
