@@ -1,0 +1,31 @@
+@model List<HubUtilizationRow>
+@{ ViewData["Title"] = T["HubUtilization"]; DateTime from = ViewBag.From, to = ViewBag.To; }
+<h3 class="page-title">@T["HubUtilization"] <small class="fs-6 text-muted">FR35 · owner 524V0018</small></h3>
+<div class="card mb-3"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-auto"><label class="form-label small">@T["From"]</label><input class="form-control" type="date" name="from" value="@from.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-auto"><label class="form-label small">@T["To"]</label><input class="form-control" type="date" name="to" value="@to.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-auto"><button class="btn btn-sb">@T["Run"]</button></div>
+    </form>
+</div></div>
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card tint p-3"><div class="small text-muted">Orders handled</div><div class="fs-3 fw-bold text-sb">@Model.Sum(r => r.OrdersHandled)</div></div></div>
+    <div class="col-md-4"><div class="card tint p-3"><div class="small text-muted">Average preparation (Confirmed → Ready)</div>
+        <div class="fs-3 fw-bold text-sb">@{ var w = Model.Where(r => r.AvgPrepMinutes.HasValue).ToList(); var avg = w.Sum(r => r.OrdersHandled) == 0 ? (double?)null : w.Sum(r => r.AvgPrepMinutes!.Value * r.OrdersHandled) / w.Sum(r => r.OrdersHandled); }@(avg.HasValue ? avg.Value.ToString("0.0") + " min" : "–")</div></div></div>
+    <div class="col-md-4"><div class="card tint p-3"><div class="small text-muted">Quiet Kitchen discounts granted</div><div class="fs-3 fw-bold text-sb">@Model.Sum(r => r.QuietDiscounts)</div></div></div>
+</div>
+<div class="card"><div class="card-body">
+    <table class="table align-middle">
+        <thead><tr><th>Hub</th><th class="text-center">Capacity</th><th class="text-center">Orders handled</th><th class="text-center">Avg. prep time</th><th style="width:28%">Current load</th><th class="text-center">Quiet Kitchen discounts</th></tr></thead>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td class="fw-semibold">@r.Hub</td><td class="text-center">@r.Capacity</td><td class="text-center">@r.OrdersHandled</td>
+                <td class="text-center">@(r.AvgPrepMinutes.HasValue ? r.AvgPrepMinutes.Value.ToString("0.0") + " min" : "–")</td>
+                <td><div class="progress" style="height:18px"><div class="progress-bar @LoadClass(r.CurrentLoadPercent)" style="width:@Math.Min(100, r.CurrentLoadPercent)%">@r.CurrentLoadPercent.ToString("0.#")%</div></div></td>
+                <td class="text-center">@r.QuietDiscounts</td>
+            </tr>
+        }
+    </table>
+    <small class="text-muted">Orders handled = orders confirmed by the kitchen in the period. Average weighted by orders handled.</small>
+</div></div>
