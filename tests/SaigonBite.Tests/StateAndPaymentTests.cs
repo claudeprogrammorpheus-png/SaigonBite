@@ -110,6 +110,15 @@ public class PaymentStrategyTests
         Assert.Equal(PaymentStatus.Refunded, new MoMoPayment().Refund(new Payment { Amount = 100_000 }).Status);
         Assert.Equal(PaymentStatus.Voided, new CodPayment().Refund(new Payment { Amount = 100_000 }).Status);
     }
+
+    [Fact(DisplayName = "P-05 Change Request: ZaloPay is a new class only; offered to Local Customers, not to Tourists (NFR2)")]
+    public void NewMethodByExtension()
+    {
+        var f = Factory(new ZaloPayPayment());
+        Assert.Contains(f.AllowedFor(CustomerGroup.Local), s => s.Method == "ZaloPay");
+        Assert.DoesNotContain(f.AllowedFor(CustomerGroup.Tourist), s => s.Method == "ZaloPay");
+        Assert.True(f.GetFor("ZaloPay", CustomerGroup.Local).Pay(new Order { Total = 100_000 }).Success);
+    }
 }
 
 /// <summary>Registration rules (BR18) with boundary values.</summary>

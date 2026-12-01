@@ -49,6 +49,7 @@ builder.Services.AddScoped<IPaymentStrategy, VnPayPayment>();
 builder.Services.AddScoped<IPaymentStrategy, CodPayment>();
 builder.Services.AddScoped<IPaymentStrategy, ApplePayPayment>();
 builder.Services.AddScoped<IPaymentStrategy, PayPalPayment>();
+builder.Services.AddScoped<IPaymentStrategy, ZaloPayPayment>();   // Change Request (Week 5)
 builder.Services.AddScoped<PaymentStrategyFactory>();
 
 // ---------- Application services ----------
