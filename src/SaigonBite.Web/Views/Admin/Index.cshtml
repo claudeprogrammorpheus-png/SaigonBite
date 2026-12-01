@@ -1,0 +1,59 @@
+@model List<HubWithLoad>
+@{
+    ViewData["Title"] = T["Dashboard"];
+    var settings = (SystemSetting)ViewBag.Settings;
+    var confirmed = (List<Order>)ViewBag.Confirmed;
+    var revenue = (RevenueReport)ViewBag.Revenue;
+}
+<h3 class="page-title">Admin @T["Dashboard"]</h3>
+<div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="card tint p-3"><div class="text-muted small">Revenue, last 14 days (R1)</div><div class="fs-3 fw-bold text-sb">@Vnd(revenue.TotalRevenue)</div></div></div>
+    <div class="col-md-3"><div class="card tint p-3"><div class="text-muted small">Orders, last 14 days</div><div class="fs-3 fw-bold text-sb">@revenue.OrderCount</div></div></div>
+    <div class="col-md-3"><div class="card tint p-3"><div class="text-muted small">Hubs accepting orders</div><div class="fs-3 fw-bold text-sb">@Model.Count(h => h.AcceptsOrders) / @Model.Count</div></div></div>
+    <div class="col-md-3"><div class="card tint p-3"><div class="text-muted small">Heavy-rain flag (BR5)</div><div class="fs-3 fw-bold @(settings.HeavyRain ? "text-red" : "text-sb")">@(settings.HeavyRain ? "ON" : "OFF")</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="fw-bold text-sb">Hub load now</h6>
+            @foreach (var h in Model)
+            {
+                <div class="d-flex align-items-center mb-2">
+                    <div style="width:150px">@h.Hub.Name</div>
+                    <div class="flex-fill progress" style="height:20px"><div class="progress-bar @LoadClass(h.LoadPercent)" style="width:@Math.Min(100, h.LoadPercent)%">@h.LoadPercent.ToString("0.#")%</div></div>
+                    <div class="ms-2 small" style="width:70px">@h.ActiveOrders / @h.Hub.KitchenCapacity</div>
+                </div>
+            }
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Confirmed orders (Admin may cancel, lifecycle table)</h6>
+            <table class="table table-sm">
+                @foreach (var o in confirmed)
+                {
+                    <tr><td>#@o.Id</td><td>@o.Hub?.Name</td><td>@Vnd(o.Total)</td><td>@MethodName(o.PaymentMethod)</td>
+                        <td class="text-end"><form asp-action="CancelOrder" asp-route-id="@o.Id" method="post"><button class="btn btn-sm btn-outline-danger">Cancel</button></form></td></tr>
+                }
+            </table>
+            @if (confirmed.Count == 0) { <p class="text-muted mb-0">No confirmed orders.</p> }
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="fw-bold text-sb">Heavy-rain flag (BR5)</h6>
+            <p class="small text-muted">While on, every new order gets +10,000 ₫. The flag value is stored on each order at placement.</p>
+            <form asp-action="SetRain" method="post">
+                <input type="hidden" name="on" value="@(!settings.HeavyRain ? "true" : "false")" />
+                <button class="btn @(settings.HeavyRain ? "btn-outline-secondary" : "btn-sb")">Turn @(settings.HeavyRain ? "OFF" : "ON")</button>
+            </form>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Demo clock</h6>
+            <p class="small text-muted">For demonstrations only, e.g. to show rush-hour pricing (BR4). Current: <b>@(settings.SimulatedNow?.ToString("dd/MM/yyyy HH:mm") ?? "real Vietnam time")</b></p>
+            <form asp-action="SetClock" method="post" class="d-flex gap-2">
+                <input class="form-control" type="datetime-local" name="simulatedNow" value="@(settings.SimulatedNow?.ToString("yyyy-MM-ddTHH:mm"))" />
+                <button class="btn btn-sb">Set</button>
+            </form>
+            <form asp-action="SetClock" method="post" class="mt-2"><input type="hidden" name="reset" value="true" /><button class="btn btn-sm btn-outline-secondary">Use real time</button></form>
+        </div></div>
+    </div>
+</div>
