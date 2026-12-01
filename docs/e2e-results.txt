@@ -1,0 +1,54 @@
+PASS E-01 Local customer logs in and lands on hub selection
+PASS E-02 Worked example: 3.02 km, Quiet Kitchen 20%, total 205,000
+PASS E-03 Local customer places the 205,000 order with MoMo  [order #80]
+PASS E-04 Checkout shows a price breakdown
+PASS E-05 Local customer places a VNPay order  [Order placed.]
+PASS E-06 Customer cancels a Placed order; online payment refunded (BR16)  [Order cancelled. Online payments are refunded in full (simulated).]
+PASS E-07 Kitchen Staff logs in to the kitchen board
+PASS E-08 BR15: Kitchen cannot jump Placed -> Preparing  [[BR15] KitchenStaff cannot move an order from Placed to Preparing.]
+PASS E-09 BR16: Kitchen reject without a reason is refused  [[BR16] Kitchen Staff must give a reason to reject an order.]
+PASS E-10 Kitchen confirms and starts preparing order #80  [Order #80 moved to Preparing.]
+PASS E-11 Kitchen marks order #80 Ready  [Order #80 moved to Ready.]
+PASS E-12 BR15: Kitchen Staff of another hub cannot act on order #80  [[BR15] KitchenStaff cannot move an order from Ready to Confirmed.]
+PASS E-13 Shipper accepts order #80 (Ready -> Out for Delivery)  [Order #80 moved to Out for Delivery.]
+PASS E-14 Shipper delivers order #80 (online paid, no cash needed)  [Order #80 moved to Delivered.]
+PASS E-15 Foreign tourist logs in
+PASS E-16 Tourist checkout offers COD, Apple Pay, PayPal only (BR13)
+PASS E-17 BR13: tourist cannot pay with MoMo  [[BR13] Payment method 'MoMo' is not available for Tourist customers.]
+PASS E-18 Tourist places a COD order at Hub Binh Thanh  [Order placed.]
+PASS E-19 BR14: COD cannot be Delivered before cash is confirmed  [[BR14] Confirm that the cash was collected before marking the order Delivered.]
+PASS E-20 Shipper confirms cash and delivers the COD order  [Order #82 moved to Delivered.]
+PASS E-21 BR8: Hub Thu Duc at 95% load refuses new orders
+PASS E-22 Admin logs in to the dashboard
+PASS E-23 Admin turns the heavy-rain flag on (BR5)  [Heavy-rain flag is ON: new orders get +10,000 (BR5).]
+PASS E-24 Rain flag adds R2 = 10,000 at checkout
+PASS E-25 UC1: price 0 is rejected  [[FR2] Price must be a whole VND amount greater than 0.]
+PASS E-26 UC1: create a menu item  [Menu item saved.]
+PASS E-27 UC1: set the item Unavailable (BR12)  [Item is Unavailable and hidden from ordering (BR12).]
+PASS E-28 UC1: soft-delete the item  [Menu item deleted (soft delete; past orders keep it).]
+PASS E-29 UC2: capacity 0 is rejected  [[BR8] Kitchen capacity must be a whole number of at least 1.]
+PASS E-30 UC2: create a hub  [Hub saved.]
+PASS E-31 UC2: a hub with active orders cannot be deleted  [[FR4] This hub still has active orders. Finish them before deleting the hub.]
+PASS E-32 UC2: soft-delete the new hub  [Hub deleted (soft delete; Report R2 keeps its history).]
+PASS E-33 NFR4: a customer cannot open admin reports
+PASS E-34 BR18: phone starting 02 is rejected  [[BR18] Phone must have 10 digits and start with 03, 05, 07, 08 or 09.]
+PASS E-35 Local registration shows a simulated OTP
+PASS E-36 OTP verified; the new customer can log in  [Account verified. You can log in now.]
+PASS E-37 New local customer logs in
+PASS E-38 BR18: passport with 4 characters is rejected  [[BR18] Passport number must be 6 to 9 letters or digits.]
+PASS E-39 UC1: create a brand (FR1)  [Brand saved.]
+PASS E-40 UC1: edit the brand (FR1)  [Brand saved.]
+PASS E-41 UC1: soft-delete the brand (FR1)  [Brand deleted (soft delete).]
+PASS E-42 FR20: voucher value 0 is rejected  [[FR20] Voucher value must be greater than 0.]
+PASS E-43 FR20: create a FIXED voucher  [Voucher saved.]
+PASS E-44 FR20: deactivate the voucher  [Voucher deactivated.]
+PASS E-45 FR25: Admin deactivates a customer account  [Account deactivated.]
+PASS E-46 FR25: a deactivated account cannot log in
+PASS E-47 NFR4: Kitchen Staff cannot open hub management
+PASS E-48 NFR4: an anonymous visitor is sent to the login page
+PASS E-49 FR19: tracking page shows the status history
+PASS E-50 NFR3: the Vietnamese toggle translates the page
+PASS E-51 CR: local checkout offers ZaloPay
+PASS E-52 CR: local customer pays with ZaloPay  [Order placed.]
+PASS E-53 CR: tourist cannot pay with ZaloPay (BR13)  [[BR13] Payment method 'ZaloPay' is not available for Tourist customers.]
+53/53 end-to-end checks passed
