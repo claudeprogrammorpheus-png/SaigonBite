@@ -1,0 +1,27 @@
+@model List<HubWithLoad>
+@{ ViewData["Title"] = T["Hubs"]; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="page-title mb-0">Hubs &amp; capacity <small class="fs-6 text-muted">UC2 · owner 524V0018</small></h3>
+    <a class="btn btn-sb" asp-action="Edit"><i class="bi bi-plus-lg"></i> @T["New"] hub</a>
+</div>
+<div class="card"><div class="card-body">
+    <table class="table align-middle">
+        <thead><tr><th>Hub</th><th>Brands</th><th class="text-center">Capacity</th><th class="text-center">Active orders</th><th style="width:25%">Load (Confirmed + Preparing ÷ capacity)</th><th>State</th><th></th></tr></thead>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td><div class="fw-semibold">@h.Hub.Name</div><small class="text-muted">@h.Hub.Address</small></td>
+                <td class="small">@string.Join(", ", h.Hub.HubBrands.Where(b => b.Brand != null).Select(b => b.Brand!.Name))</td>
+                <td class="text-center">@h.Hub.KitchenCapacity</td>
+                <td class="text-center">@h.ActiveOrders</td>
+                <td><div class="progress" style="height:18px"><div class="progress-bar @LoadClass(h.LoadPercent)" style="width:@Math.Min(100, h.LoadPercent)%">@h.LoadPercent.ToString("0.#")%</div></div></td>
+                <td>@if (!h.AcceptsOrders) { <span class="badge badge-full">Full</span> } else if (h.IsQuiet) { <span class="badge badge-quiet">Quiet −10%</span> } else { <span class="badge badge-busy">Normal</span> }</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@h.Hub.Id"><i class="bi bi-pencil"></i></a>
+                    <form asp-action="Delete" asp-route-id="@h.Hub.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-archive"></i></button></form>
+                </td>
+            </tr>
+        }
+    </table>
+    <small class="text-muted">Below 30% load gives 10% off (BR7). 90% or more refuses new orders (BR8). A hub with active orders cannot be deleted; delete is a soft delete.</small>
+</div></div>
