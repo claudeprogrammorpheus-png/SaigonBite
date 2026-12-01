@@ -1,0 +1,49 @@
+@model RevenueReport
+@{
+    ViewData["Title"] = T["Revenue"];
+    decimal max = Model.ByCategory.Select(r => r.Amount).DefaultIfEmpty(1).Max();
+}
+<h3 class="page-title">@T["Revenue"] <small class="fs-6 text-muted">FR34 · owner 524K0028</small></h3>
+<div class="card mb-3"><div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-auto"><label class="form-label small">@T["From"]</label><input class="form-control" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-auto"><label class="form-label small">@T["To"]</label><input class="form-control" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" /></div>
+        <div class="col-auto"><button class="btn btn-sb">@T["Run"]</button></div>
+        <div class="col text-end small text-muted">Cancelled and Failed orders are excluded.</div>
+    </form>
+</div></div>
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card tint p-3"><div class="small text-muted">Total revenue (order totals)</div><div class="fs-3 fw-bold text-sb">@Vnd(Model.TotalRevenue)</div></div></div>
+    <div class="col-md-4"><div class="card tint p-3"><div class="small text-muted">Orders counted</div><div class="fs-3 fw-bold text-sb">@Model.OrderCount</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Revenue by brand category (item sales)</h6>
+            @foreach (var r in Model.ByCategory)
+            {
+                <div class="d-flex align-items-center mb-2">
+                    <div style="width:90px">@r.Label</div>
+                    <div class="flex-fill"><div class="bar" style="width:@(max == 0 ? 0 : (r.Amount / max * 100).ToString("0"))%"></div></div>
+                    <div class="ms-2 fw-semibold text-end" style="width:130px">@Vnd(r.Amount)</div>
+                </div>
+            }
+            <h6 class="fw-bold text-sb mt-4">By brand</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Brand</th><th class="text-end">Orders</th><th class="text-end">Item sales</th></tr></thead>
+                @foreach (var r in Model.ByBrand) { <tr><td>@r.Label</td><td class="text-end">@r.Orders</td><td class="text-end">@Vnd(r.Amount)</td></tr> }
+            </table>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body">
+            <h6 class="fw-bold text-sb">Revenue by payment method</h6>
+            <table class="table">
+                <thead><tr><th>Method</th><th class="text-end">Orders</th><th class="text-end">Revenue</th></tr></thead>
+                @foreach (var r in Model.ByPaymentMethod) { <tr><td>@MethodName(r.Label)</td><td class="text-end">@r.Orders</td><td class="text-end">@Vnd(r.Amount)</td></tr> }
+                <tr class="fw-bold"><td>Total</td><td class="text-end">@Model.OrderCount</td><td class="text-end">@Vnd(Model.TotalRevenue)</td></tr>
+            </table>
+            <small class="text-muted">By payment method uses rounded order totals (including fees and discounts). By category and brand uses item sales (price × quantity).</small>
+        </div></div>
+    </div>
+</div>
