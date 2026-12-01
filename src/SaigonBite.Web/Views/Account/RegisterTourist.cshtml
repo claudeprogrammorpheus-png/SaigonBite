@@ -1,0 +1,22 @@
+@model TouristRegistration
+@{ ViewData["Title"] = T["RegisterTourist"]; }
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card p-4">
+            <h3 class="page-title">@T["RegisterTourist"]</h3>
+            <p class="text-muted small">Pay with Apple Pay, PayPal or cash on delivery. A 6-digit code is "sent" by simulated email.</p>
+            <form asp-action="RegisterTourist" method="post" class="row g-3">
+                <div class="col-12"><label class="form-label">Full name</label><input class="form-control" name="FullName" value="@Model.FullName" required /></div>
+                <div class="col-md-6"><label class="form-label">Passport number</label><input class="form-control" name="PassportNo" value="@Model.PassportNo" required />
+                    <div class="form-text">6 to 9 letters or digits (BR18).</div></div>
+                <div class="col-md-6"><label class="form-label">Nationality</label><input class="form-control" name="Nationality" value="@Model.Nationality" required /></div>
+                <div class="col-12"><label class="form-label">Email</label><input class="form-control" type="email" name="Email" value="@Model.Email" required /></div>
+                <div class="col-md-8"><label class="form-label">Hotel (optional)</label><input class="form-control" name="HotelName" value="@Model.HotelName" /></div>
+                <div class="col-md-4"><label class="form-label">Room</label><input class="form-control" name="Room" value="@Model.Room" /></div>
+                <div class="col-12"><label class="form-label">Password</label><input class="form-control" name="Password" type="password" required minlength="8" />
+                    <div class="form-text">At least 8 characters.</div></div>
+                <div class="col-12"><button class="btn btn-sb w-100">@T["Register"]</button></div>
+            </form>
+        </div>
+    </div>
+</div>

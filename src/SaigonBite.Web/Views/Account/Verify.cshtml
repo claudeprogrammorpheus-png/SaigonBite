@@ -1,0 +1,20 @@
+@model AppUser
+@{ ViewData["Title"] = "Verify"; bool local = Model.AccountType == AccountType.LocalCustomer; }
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card p-4">
+            <h3 class="page-title">Verify your @(local ? "phone" : "email")</h3>
+            <div class="alert alert-info">
+                <i class="bi bi-@(local ? "phone" : "envelope")"></i>
+                Simulated @(local ? "SMS to " + Model.PhoneNumber : "email to " + Model.Email):
+                your code is <b class="fs-5">@Model.PendingVerificationCode</b>
+            </div>
+            <form asp-action="Verify" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <label class="form-label">6-digit code</label>
+                <input class="form-control mb-3" name="code" maxlength="6" required autofocus />
+                <button class="btn btn-sb w-100">Verify</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,21 @@
+@model LocalRegistration
+@{ ViewData["Title"] = T["RegisterLocal"]; }
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="card p-4">
+            <h3 class="page-title">@T["RegisterLocal"]</h3>
+            <p class="text-muted small">Pay with MoMo, VNPay or cash on delivery. A 6-digit code is "sent" by simulated SMS.</p>
+            <form asp-action="RegisterLocal" method="post">
+                <label class="form-label">Full name</label>
+                <input class="form-control mb-3" name="FullName" value="@Model.FullName" required />
+                <label class="form-label">Vietnamese mobile number</label>
+                <input class="form-control mb-1" name="Phone" value="@Model.Phone" placeholder="09xxxxxxxx" required />
+                <div class="form-text mb-3">10 digits starting with 03, 05, 07, 08 or 09 (BR18).</div>
+                <label class="form-label">Password</label>
+                <input class="form-control mb-1" name="Password" type="password" required minlength="8" />
+                <div class="form-text mb-3">At least 8 characters.</div>
+                <button class="btn btn-sb w-100">@T["Register"]</button>
+            </form>
+        </div>
+    </div>
+</div>
